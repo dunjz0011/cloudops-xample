@@ -1,0 +1,16 @@
+aws_region          = "ap-southeast-1"
+project_name        = "cloudops-learning"
+environment         = "staging"
+vpc_cidr            = "10.20.0.0/16"
+domain_name         = "example.com"
+api_subdomain       = "api-staging"
+frontend_subdomain  = "app-staging"
+alert_email         = "you@example.com"
+enable_nat_gateway  = true
+enable_bastion      = false
+
+create_route53_records = false
+hosted_zone_id         = ""
+
+alb_certificate_arn        = ""
+cloudfront_certificate_arn = ""

@@ -1,0 +1,5 @@
+bucket         = "cloudops-learning-tfstate-ACCOUNT_ID"
+key            = "dev/terraform.tfstate"
+region         = "ap-southeast-1"
+dynamodb_table = "cloudops-learning-tf-locks"
+encrypt        = true

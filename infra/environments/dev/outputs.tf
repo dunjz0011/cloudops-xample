@@ -1,0 +1,12 @@
+output "alb_dns_name" { value = module.compute.alb_dns_name }
+output "cloudfront_domain_name" { value = module.frontend.cloudfront_domain_name }
+output "frontend_bucket_name" { value = module.frontend.frontend_bucket_name }
+output "cloudfront_distribution_id" { value = module.frontend.cloudfront_distribution_id }
+output "ecr_repository_url" { value = module.compute.ecr_repository_url }
+output "ecs_cluster_name" { value = module.compute.ecs_cluster_name }
+output "ecs_service_name" { value = module.compute.ecs_service_name }
+output "backend_task_definition_arn" { value = module.compute.backend_task_definition_arn }
+output "private_subnet_ids_csv" { value = join(",", module.network.private_subnet_ids) }
+output "ecs_security_group_id" { value = module.security.ecs_security_group_id }
+output "cloudflare_api_cname_target" { value = module.dns.cloudflare_api_cname_target }
+output "cloudflare_frontend_cname_target" { value = module.dns.cloudflare_frontend_cname_target }

@@ -1,0 +1,18 @@
+aws_region          = "ap-southeast-1"
+project_name        = "cloudops-learning"
+environment         = "dev"
+vpc_cidr            = "10.10.0.0/16"
+domain_name         = "example.com"
+api_subdomain       = "api-dev"
+frontend_subdomain  = "app-dev"
+alert_email         = "you@example.com"
+enable_nat_gateway  = true
+enable_bastion      = false
+
+# Keep false while DNS is managed in Cloudflare.
+create_route53_records = false
+hosted_zone_id         = ""
+
+# Leave empty for first deploy. Add ACM ARNs after DNS validation.
+alb_certificate_arn        = ""
+cloudfront_certificate_arn = ""
