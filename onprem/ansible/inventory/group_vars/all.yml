@@ -29,3 +29,16 @@ ssh_port: 22
 # IP của control node trong LAN — các host khác trỏ resolver về đây.
 # Người dùng đặt bằng IP thật của control (khớp hosts.ini).
 dns_server_ip: 192.168.1.10
+
+# --- Giai đoạn 1: k3s + networking ---
+# Pin đúng bản k3s (khớp INSTALL_K3S_VERSION của get.k3s.io).
+k3s_version: v1.36.2+k3s1
+# Pin đúng tag manifest native của MetalLB.
+metallb_version: v0.16.0
+# VIP do haproxy+keepalived giữ trên lb-1 cho k3s API server (port 6443).
+cluster_api_vip: 192.168.1.31
+# Dải IP LAN MetalLB cấp cho Service type=LoadBalancer (chưa dùng ở host nào khác).
+metallb_ip_range: 192.168.1.61-192.168.1.70
+# Subnet LAN nội bộ (suy từ IP các host trong hosts.ini) — dùng để scope các rule
+# ufw cho traffic giữa các node cluster (etcd, flannel, kubelet, metallb memberlist).
+lan_subnet: 192.168.1.0/24
