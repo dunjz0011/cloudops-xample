@@ -1,0 +1,35 @@
+---
+- name: Bootstrap devops user on all nodes
+  hosts: all_nodes
+  become: true
+  # Override ansible_user vì lúc này devops CHƯA tồn tại — dùng user init.
+  vars:
+    ansible_user: ubuntu
+  tasks:
+    - name: Create devops group
+      ansible.builtin.group:
+        name: "{{ devops_user }}"
+        state: present
+
+    - name: Create devops user
+      ansible.builtin.user:
+        name: "{{ devops_user }}"
+        group: "{{ devops_user }}"
+        shell: /bin/bash
+        create_home: true
+        state: present
+
+    - name: Install devops authorized key
+      ansible.posix.authorized_key:
+        user: "{{ devops_user }}"
+        state: present
+        key: "{{ lookup('file', devops_pubkey_path) }}"
+
+    - name: Grant passwordless sudo to devops
+      ansible.builtin.copy:
+        dest: "/etc/sudoers.d/90-{{ devops_user }}"
+        content: "{{ devops_user }} ALL=(ALL) NOPASSWD:ALL\n"
+        owner: root
+        group: root
+        mode: "0440"
+        validate: "visudo -cf %s"
