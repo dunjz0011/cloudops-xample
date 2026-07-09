@@ -25,3 +25,7 @@ common_packages:
 
 # Cổng SSH (giữ mặc định 22 cho học tập).
 ssh_port: 22
+
+# IP của control node trong LAN — các host khác trỏ resolver về đây.
+# Người dùng đặt bằng IP thật của control (khớp hosts.ini).
+dns_server_ip: 192.168.1.10

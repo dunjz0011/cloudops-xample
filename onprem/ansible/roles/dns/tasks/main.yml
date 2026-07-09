@@ -24,6 +24,15 @@
     enabled: true
   when: inventory_hostname in groups['control']
 
+- name: Ensure systemd-resolved conf.d directory exists (non-control hosts)
+  ansible.builtin.file:
+    path: /etc/systemd/resolved.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: inventory_hostname not in groups['control']
+
 - name: Point resolver at control (non-control hosts)
   ansible.builtin.copy:
     dest: /etc/systemd/resolved.conf.d/lab-dns.conf
