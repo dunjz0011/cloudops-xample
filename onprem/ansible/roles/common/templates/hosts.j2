@@ -1,0 +1,7 @@
+127.0.0.1 localhost
+127.0.1.1 {{ inventory_hostname }}
+
+# --- Lab hosts (managed by Ansible) ---
+{% for host in groups['all_nodes'] %}
+{{ hostvars[host].ansible_host }} {{ host }} {{ host }}.{{ lab_domain }}
+{% endfor %}

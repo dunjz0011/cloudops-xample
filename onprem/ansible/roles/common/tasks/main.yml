@@ -1,0 +1,41 @@
+---
+- name: Set hostname
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"
+
+- name: Set timezone
+  community.general.timezone:
+    name: "{{ lab_timezone }}"
+
+- name: Install baseline packages
+  ansible.builtin.apt:
+    name: "{{ common_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Render /etc/hosts
+  ansible.builtin.template:
+    src: hosts.j2
+    dest: /etc/hosts
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Configure chrony NTP servers
+  ansible.builtin.copy:
+    dest: /etc/chrony/conf.d/lab-ntp.conf
+    content: |
+      {% for server in ntp_servers %}
+      server {{ server }} iburst
+      {% endfor %}
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart chrony
+
+- name: Ensure chrony running and enabled
+  ansible.builtin.service:
+    name: chrony
+    state: started
+    enabled: true
