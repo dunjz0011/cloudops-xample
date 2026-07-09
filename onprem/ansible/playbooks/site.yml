@@ -38,14 +38,15 @@
         fail_msg: "PasswordAuthentication is not 'no' on {{ inventory_hostname }}"
 
     - name: Check chrony is synchronized
-      ansible.builtin.command: chronyc tracking
-      register: chrony_tracking
+      ansible.builtin.command: chronyc waitsync 10 0.5
+      register: chrony_wait
       changed_when: false
+      failed_when: false
 
-    - name: Assert chrony has a reference
+    - name: Assert chrony is synchronized
       ansible.builtin.assert:
-        that: "'Reference ID' in chrony_tracking.stdout"
-        fail_msg: "chrony not tracking a source on {{ inventory_hostname }}"
+        that: "chrony_wait.rc == 0"
+        fail_msg: "chrony not synchronized on {{ inventory_hostname }} (chronyc waitsync exit code {{ chrony_wait.rc }})"
 
     - name: Verify dnsmasq resolves a lab hostname (control only)
       ansible.builtin.command: "dig +short k3s-server-1.{{ lab_domain }} @127.0.0.1"
