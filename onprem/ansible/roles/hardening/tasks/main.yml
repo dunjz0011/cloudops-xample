@@ -43,6 +43,9 @@
     state: started
     enabled: true
 
+# Note: ssh_port only controls the ufw allow rule and fail2ban jail port above;
+# it does NOT change sshd's actual listening port, which stays on 22 unless a
+# `Port` directive is added separately.
 - name: Harden sshd (no root login, no password auth)
   ansible.builtin.copy:
     dest: /etc/ssh/sshd_config.d/99-hardening.conf
@@ -54,5 +57,5 @@
     owner: root
     group: root
     mode: "0644"
-    validate: "sshd -t -f %s"
+    validate: "/usr/sbin/sshd -t -f %s"
   notify: Restart ssh
