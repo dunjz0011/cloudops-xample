@@ -1,0 +1,15 @@
+# Managed by Ansible — dnsmasq lab config
+domain-needed
+bogus-priv
+no-resolv
+{% for up in dns_upstream %}
+server={{ up }}
+{% endfor %}
+
+local=/{{ lab_domain }}/
+domain={{ lab_domain }}
+expand-hosts
+
+{% for host in groups['all_nodes'] %}
+address=/{{ host }}.{{ lab_domain }}/{{ hostvars[host].ansible_host }}
+{% endfor %}

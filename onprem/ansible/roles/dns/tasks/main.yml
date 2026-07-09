@@ -1,0 +1,38 @@
+---
+- name: Install dnsmasq (control only)
+  ansible.builtin.apt:
+    name: dnsmasq
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  when: inventory_hostname in groups['control']
+
+- name: Deploy dnsmasq lab config (control only)
+  ansible.builtin.template:
+    src: dnsmasq-lab.conf.j2
+    dest: /etc/dnsmasq.d/lab.conf
+    owner: root
+    group: root
+    mode: "0644"
+  when: inventory_hostname in groups['control']
+  notify: Restart dnsmasq
+
+- name: Ensure dnsmasq running and enabled (control only)
+  ansible.builtin.service:
+    name: dnsmasq
+    state: started
+    enabled: true
+  when: inventory_hostname in groups['control']
+
+- name: Point resolver at control (non-control hosts)
+  ansible.builtin.copy:
+    dest: /etc/systemd/resolved.conf.d/lab-dns.conf
+    content: |
+      [Resolve]
+      DNS={{ dns_server_ip }}
+      Domains=~{{ lab_domain }}
+    owner: root
+    group: root
+    mode: "0644"
+  when: inventory_hostname not in groups['control']
+  notify: Restart systemd-resolved
