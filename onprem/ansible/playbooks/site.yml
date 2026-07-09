@@ -1,0 +1,60 @@
+---
+- name: Provision all lab nodes
+  hosts: all_nodes
+  become: true
+  roles:
+    - common
+    - hardening
+    - dns
+
+- name: Verify provisioning state
+  hosts: all_nodes
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Check ufw is active
+      ansible.builtin.command: ufw status
+      register: ufw_status
+      changed_when: false
+
+    - name: Assert ufw active
+      ansible.builtin.assert:
+        that: "'Status: active' in ufw_status.stdout"
+        fail_msg: "ufw is not active on {{ inventory_hostname }}"
+
+    - name: Check sshd rejects root login
+      ansible.builtin.command: sshd -T
+      register: sshd_cfg
+      changed_when: false
+
+    - name: Assert root login disabled
+      ansible.builtin.assert:
+        that: "'permitrootlogin no' in sshd_cfg.stdout"
+        fail_msg: "PermitRootLogin is not 'no' on {{ inventory_hostname }}"
+
+    - name: Assert password auth disabled
+      ansible.builtin.assert:
+        that: "'passwordauthentication no' in sshd_cfg.stdout"
+        fail_msg: "PasswordAuthentication is not 'no' on {{ inventory_hostname }}"
+
+    - name: Check chrony is synchronized
+      ansible.builtin.command: chronyc tracking
+      register: chrony_tracking
+      changed_when: false
+
+    - name: Assert chrony has a reference
+      ansible.builtin.assert:
+        that: "'Reference ID' in chrony_tracking.stdout"
+        fail_msg: "chrony not tracking a source on {{ inventory_hostname }}"
+
+    - name: Verify dnsmasq resolves a lab hostname (control only)
+      ansible.builtin.command: "dig +short k3s-server-1.{{ lab_domain }} @127.0.0.1"
+      register: dig_result
+      changed_when: false
+      when: inventory_hostname in groups['control']
+
+    - name: Assert lab DNS resolves (control only)
+      ansible.builtin.assert:
+        that: "hostvars['k3s-server-1'].ansible_host in dig_result.stdout"
+        fail_msg: "dnsmasq did not resolve k3s-server-1.{{ lab_domain }}"
+      when: inventory_hostname in groups['control']
