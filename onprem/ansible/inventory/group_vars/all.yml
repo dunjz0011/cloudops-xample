@@ -1,0 +1,27 @@
+---
+# User vận hành sẽ được bootstrap.yml tạo trên mọi host.
+devops_user: devops
+# Đường dẫn public key trên control node dùng để đẩy vào devops_user.
+devops_pubkey_path: "~/.ssh/id_ed25519.pub"
+
+# Sau khi bootstrap xong, site.yml đăng nhập bằng devops_user.
+ansible_user: "{{ devops_user }}"
+
+# Domain nội bộ + hạ tầng chung.
+lab_domain: lab.local
+lab_timezone: Asia/Ho_Chi_Minh
+ntp_servers:
+  - 0.pool.ntp.org
+  - 1.pool.ntp.org
+
+# Package baseline cài trên mọi host.
+common_packages:
+  - curl
+  - vim
+  - htop
+  - chrony
+  - net-tools
+  - dnsutils
+
+# Cổng SSH (giữ mặc định 22 cho học tập).
+ssh_port: 22

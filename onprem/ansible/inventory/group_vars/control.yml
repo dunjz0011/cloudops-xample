@@ -1,0 +1,9 @@
+---
+# IP của control node trong LAN — các host khác trỏ resolver về đây.
+# Người dùng đặt bằng IP thật của control (khớp hosts.ini).
+dns_server_ip: 192.168.1.10
+
+# Upstream DNS mà dnsmasq forward các query ngoài lab.local.
+dns_upstream:
+  - 1.1.1.1
+  - 8.8.8.8
