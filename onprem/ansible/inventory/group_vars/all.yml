@@ -1,0 +1,22 @@
+---
+devops_user: devops
+devops_pubkey_path: "~/.ssh/id_ed25519.pub"
+ansible_user: "{{ devops_user }}"
+
+lab_domain: lab.local
+lab_timezone: Asia/Ho_Chi_Minh
+lab_cidr: 192.168.0.0/16
+
+ntp_servers:
+  - 0.pool.ntp.org
+  - 1.pool.ntp.org
+
+common_packages:
+  - curl
+  - vim
+  - htop
+  - chrony
+  - net-tools
+  - dnsutils
+
+ssh_port: 22

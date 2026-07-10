@@ -1,0 +1,15 @@
+domain-needed
+bogus-priv
+local=/{{ lab_domain }}/
+domain={{ lab_domain }}
+expand-hosts
+listen-address=127.0.0.1,{{ dns_server_ip }}
+bind-interfaces
+
+{% for server in dns_upstream %}
+server={{ server }}
+{% endfor %}
+
+{% for host in groups['all_nodes'] %}
+address=/{{ host }}.{{ lab_domain }}/{{ hostvars[host].ansible_host }}
+{% endfor %}

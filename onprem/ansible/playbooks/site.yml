@@ -1,0 +1,50 @@
+---
+- name: Provision on-prem base layer
+  hosts: all_nodes
+  become: true
+  roles:
+    - common
+    - hardening
+    - dns
+
+  tasks:
+    - name: Check ufw status
+      ansible.builtin.command: ufw status
+      register: ufw_status
+      changed_when: false
+
+    - name: Verify ufw is active
+      ansible.builtin.assert:
+        that:
+          - "'Status: active' in ufw_status.stdout"
+
+    - name: Check SSH root login hardening
+      ansible.builtin.command: sshd -T
+      register: sshd_effective_config
+      changed_when: false
+
+    - name: Verify root SSH and password auth are disabled
+      ansible.builtin.assert:
+        that:
+          - "'permitrootlogin no' in sshd_effective_config.stdout"
+          - "'passwordauthentication no' in sshd_effective_config.stdout"
+
+    - name: Check chrony sources
+      ansible.builtin.command: chronyc sources
+      register: chrony_sources
+      changed_when: false
+
+    - name: Verify chrony responds
+      ansible.builtin.assert:
+        that:
+          - chrony_sources.rc == 0
+
+    - name: Check dnsmasq on control
+      ansible.builtin.service_facts:
+      when: inventory_hostname in groups["control"]
+
+    - name: Verify dnsmasq is running on control
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services["dnsmasq.service"].state == "running"
+      when: inventory_hostname in groups["control"]

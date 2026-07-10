@@ -1,0 +1,49 @@
+---
+- name: Install dnsmasq on control
+  ansible.builtin.apt:
+    name: dnsmasq
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  when: inventory_hostname in groups["control"]
+
+- name: Configure lab DNS zone on control
+  ansible.builtin.template:
+    src: dnsmasq-lab.conf.j2
+    dest: /etc/dnsmasq.d/lab.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart dnsmasq
+  when: inventory_hostname in groups["control"]
+
+- name: Allow DNS through ufw on control
+  community.general.ufw:
+    rule: allow
+    port: "53"
+    proto: "{{ item }}"
+    from_ip: "{{ lab_cidr }}"
+  loop:
+    - tcp
+    - udp
+  when: inventory_hostname in groups["control"]
+
+- name: Ensure dnsmasq running and enabled on control
+  ansible.builtin.service:
+    name: dnsmasq
+    state: started
+    enabled: true
+  when: inventory_hostname in groups["control"]
+
+- name: Configure systemd-resolved DNS on worker nodes
+  ansible.builtin.blockinfile:
+    path: /etc/systemd/resolved.conf
+    marker: "# {mark} ANSIBLE LAB DNS"
+    block: |
+      DNS={{ hostvars[groups['control'][0]].dns_server_ip }}
+      Domains=~{{ lab_domain }}
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart systemd-resolved
+  when: inventory_hostname not in groups["control"]
